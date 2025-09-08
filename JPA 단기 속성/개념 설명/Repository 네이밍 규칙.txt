@@ -1,0 +1,97 @@
+Spring Data JPA 에서
+메서드 이름으로 SQL 쿼리를 자동 생성함.
+
+즉 개발자가 직접 @Query 안 쓰고 메서드 이름만으로 SQL 쿼리 작성이 자동으로 된다는 것.
+
+findBy + 엔티티 필드 이름
+
+Users 테이블 예시로
+findByUserId(String userId)
+SQL : SELECT * FROM users WHERE userid = ?
+
+여러 조건도 가능함
+findByUserIdAndPassword(String userId, String password)
+SQL : SELECT * FROM users WHERE userid = ? AND password = ?
+
+Or, LessThan, GreaterThan, Like, OrderBy도 지원함.
+
+----------
+Or   : OR 조건
+SQL  : OR 연산자와 동일함.
+
+List<User> findByUserNameOrEmail(String userName, String email);
+- SQL -
+SELECT * FROm USERS
+WHERE username = ? OR email = ?
+
+----------
+LessThan      : 작다 (<) 조건
+LessThanEqual : 작거나 같다 (<=) 조건
+숫자나 날짜 비교에 사용 가능
+
+List<User> findByAgeLessThan(int age);
+- SQL -
+SELECT * FROM USERS
+WHERE age < 30;
+
+List<User> findByAgeLessThanEqual(int age);
+- SQL -
+SELECT * FROM USERS
+WHERE age <= 30;
+
+----------
+GreaterThan      : 크다 (>) 조건
+GreaterThanEqual : 크거나 같다 (>=) 조건
+숫자나 날짜 비교에 사용 가능
+
+List<User> findByAgeGreaterThan(int age);
+- SQL -
+SELECT * FROM USERS
+WHERE age > 30;
+
+List<User> findByAgeGreaterThanEqual(int age);
+- SQL -
+SELECT * FROM USERS
+WHERE age >= 30;
+
+----------
+LIKE : SQL의 LIKE와 동일
+
+List<User> findByUserNameLike(String pattern);
+
+userRepository.findByUserNameLike("포%");
+- SQL -
+SELECT * FROM USERS
+WHERE username LIKE '포%';
+
+----------
+OrderBy : SQL의 정렬 Order By 구문과 동일
+
+List<User> findByUserNameOrderBySeqDesc(String userName);
+- SQL -
+SELECT * FROM USERS
+WHERE username = ?
+ORDER BY seq DESC;
+
+----------
+복합 예제
+
+findByUserNameLikeAndSeqGreaterThanAndSeqLessThanOrderBySeqDesc(String userName, int greater, int less);
+여기서 중요한 것은 순서임 메서드 이름의 순서임
+findByUserName => String userName 파라미터를 씀
+> 메서드 이름에서 첫 번째 필드 이름
+
+SeqGreaterThan => int greater 파라미터를 씀
+> 메서드 이름에서 두 번째 필드 이름
+
+SeqLessThan => int less 파라미터를 씀
+> 메서드 이름에서 세 번째 필드 이름
+
+메서드 이름 오타나면 귀찮으니 @Query써서 메서드이름 편하게 가능.
+
+@Query("SELECT u FROM user u WHERE u.username Like :name AND u.seq > :greater AND u.seq < :less ORDER BY u.seq DESC")
+List<User> findUsers(
+   @Param("name") String pattern,
+   @Param("greater") int minSeq,
+   @Param("less") int maxSeq
+);

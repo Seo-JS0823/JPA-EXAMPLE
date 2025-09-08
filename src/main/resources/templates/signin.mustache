@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>회원가입</title>
+<style>
+  :root{
+    --bg:#f6f8ff;
+    --card:#ffffff;
+    --accent:#7c5cff;
+    --muted:#7b7f92;
+    --error:#ef4444;
+    --radius:14px;
+    font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(800px 400px at 10% 10%, rgba(124,92,255,0.06), transparent 10%),
+      radial-gradient(600px 300px at 90% 90%, rgba(0,186,255,0.04), transparent 10%),
+      var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .card{
+    width:100%;
+    max-width:720px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.98), var(--card));
+    border-radius:var(--radius);
+    box-shadow:0 12px 30px rgba(33,33,66,0.12);
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    overflow:hidden;
+  }
+
+  .left{
+    padding:32px;
+    background:linear-gradient(180deg, rgba(124,92,255,0.06), rgba(0,186,255,0.02));
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    align-items:flex-start;
+    justify-content:center;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;
+  }
+  .logo{
+    width:48px;height:48px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent), #00baff);
+    display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700;
+    box-shadow:0 6px 18px rgba(124,92,255,0.18);
+  }
+  h1{margin:0;font-size:20px;color:#222;}
+  p.lead{margin:0;color:var(--muted);line-height:1.4}
+
+  .right{
+    padding:28px;
+  }
+
+  form{display:flex;flex-direction:column;gap:12px}
+  .field{
+    display:flex;flex-direction:column;gap:6px;
+  }
+  label{
+    font-size:13px;color:#2b2b3b;font-weight:600;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="email"]{
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid #e6e7ef;
+    outline: none;
+    font-size:14px;
+    transition:box-shadow .12s, border-color .12s;
+  }
+  input:focus{
+    border-color:var(--accent);
+    box-shadow:0 6px 18px rgba(124,92,255,0.06);
+  }
+
+  .row{
+    display:flex;gap:12px;
+  }
+  .row .field{flex:1}
+
+  .note{font-size:12px;color:var(--muted);}
+  .actions{
+    margin-top:8px;
+    display:flex;align-items:center;gap:12px;justify-content:space-between;
+  }
+  .btn{
+    background:linear-gradient(90deg,var(--accent), #00baff);
+    color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:700;
+    cursor:pointer;box-shadow:0 8px 22px rgba(124,92,255,0.14);
+  }
+  .btn.secondary{
+    background:transparent;color:var(--accent);border:1px solid rgba(124,92,255,0.12);
+    box-shadow:none;font-weight:600;
+  }
+
+  .small{
+    font-size:13px;color:var(--muted);
+  }
+
+  .password-row{display:flex;gap:8px;align-items:center;}
+  .toggle{
+    background:transparent;border:1px solid #e6e7ef;padding:8px;border-radius:8px;cursor:pointer;
+  }
+
+  .msg{font-size:13px;color:var(--muted);padding:8px 0}
+  .error{color:var(--error);font-weight:700}
+  .success{color:green;font-weight:700}
+
+  @media (max-width:880px){
+    .card{grid-template-columns:1fr; padding:0}
+    .left{order:2;padding:20px}
+    .right{order:1;padding:20px}
+  }
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="signup-title">
+    <div class="left" aria-hidden="false">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <div style="font-weight:800;color:#111">Boardly</div>
+          <div style="font-size:13px;color:var(--muted)">간단하고 빠른 게시판 회원가입</div>
+        </div>
+      </div>
+
+      <h1 id="signup-title">회원가입</h1>
+      <p class="lead">사용할 아이디와 이름, 비밀번호, 이메일을 입력하세요. SEQ는 서버(DB)에서 자동 생성됩니다.</p>
+      <p class="note">아이디는 영문/숫자/밑줄만 허용(최대 20자). 비밀번호는 8자 이상 권장.</p>
+    </div>
+
+    <div class="right">
+      <!-- 실제 서버로 전송하려면 form의 action 값을 서버 엔드포인트로 변경 -->
+      <form id="signupForm" action="/users/create" method="post" novalidate>
+        <div class="field">
+          <label for="userid">USERID</label>
+          <input id="userid" name="userId" type="text" maxlength="20" required
+                 pattern="^[A-Za-z0-9_]+$" placeholder="사용할 아이디 (영문/숫자/_)" aria-describedby="useridHelp" />
+          <div id="useridHelp" class="small">최대 20자 — 고유값이어야 합니다.</div>
+        </div>
+
+        <div class="field">
+          <label for="username">USERNAME</label>
+          <input id="username" name="userName" type="text" maxlength="20" required placeholder="실명 또는 닉네임" />
+        </div>
+
+        <div class="field">
+          <label for="password">PASSWORD</label>
+          <div class="password-row">
+            <input id="password" name="password" type="password" maxlength="64" minlength="8" required placeholder="비밀번호 (8자 이상)" aria-describedby="pwHelp" style="flex:1" />
+            <button type="button" class="toggle" id="togglePw" aria-pressed="false">보기</button>
+          </div>
+          <div id="pwHelp" class="small">최대 64자. 서버에서 해시해서 저장하세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="email">EMAIL</label>
+          <input id="email" name="email" type="email" maxlength="355" placeholder="example@domain.com" />
+          <div class="small">이메일은 선택 항목입니다. (중복 체크는 서버에서 수행)</div>
+        </div>
+
+        <div class="actions">
+          <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+          <div style="margin-left:auto">
+            <button type="button" class="btn secondary" id="resetBtn">초기화</button>
+            <button type="submit" class="btn">가입하기</button>
+          </div>
+        </div>
+
+      </form>
+
+      <div style="margin-top:14px;color:var(--muted);font-size:13px">
+        <strong>서버 쪽 주의</strong>
+        <ul style="margin:8px 0 0 16px;padding:0;color:var(--muted);line-height:1.6">
+          <li>비밀번호는 클라이언트에서 평문 전송되더라도 서버에서 반드시 해시(예: bcrypt) 후 저장.</li>
+          <li>USERID/EMAIL 중복 체크는 서버에서 트랜잭션으로 처리.</li>
+          <li>SEQ는 INSERT 시 DB에서 자동 생성.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 간단한 클라이언트 검증/인터랙션
+  const form = document.getElementById('signupForm');
+  const msg = document.getElementById('formMsg');
+  const toggle = document.getElementById('togglePw');
+  const pw = document.getElementById('password');
+  const resetBtn = document.getElementById('resetBtn');
+
+  toggle.addEventListener('click', () => {
+    const isHidden = pw.type === 'password';
+    pw.type = isHidden ? 'text' : 'password';
+    toggle.textContent = isHidden ? '숨기기' : '보기';
+    toggle.setAttribute('aria-pressed', String(isHidden));
+  });
+
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    msg.textContent = '';
+    msg.className = 'msg';
+  });
+
+  form.addEventListener('submit', (e) => {
+    msg.className = 'msg';
+    // HTML5 패턴/required 체크
+    if (!form.checkValidity()) {
+      msg.textContent = '입력값을 확인해주세요.';
+      msg.classList.add('error');
+      // 브라우저 기본 검증 표시 유도
+      form.reportValidity();
+      return;
+    }
+
+    // 추가 검증: USERID 패턴 (double-check)
+    const uid = document.getElementById('userid').value.trim();
+    if (!/^[A-Za-z0-9_]{1,20}$/.test(uid)) {
+      msg.textContent = '아이디는 영문/숫자/_ 만 허용됩니다.';
+      msg.classList.add('error');
+      return;
+    }
+
+    // 비밀번호 길이 확인
+    if (pw.value.length < 8) {
+      msg.textContent = '비밀번호는 최소 8자 이상이어야 합니다.';
+      msg.classList.add('error');
+      return;
+    }
+
+    // 여기서 실제 서버 호출(fetch/ajax)로 전송 가능
+    // 예시: fetch('/api/signup', { method:'POST', body: new FormData(form) })
+    msg.textContent = '폼이 유효합니다. (서버 전송은 action 설정 후 진행하세요)';
+    msg.classList.add('success');
+  });
+</script>
+</body>
+</html>

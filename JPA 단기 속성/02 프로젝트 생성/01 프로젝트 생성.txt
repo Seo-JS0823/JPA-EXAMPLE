@@ -1,0 +1,14 @@
+name    : jpa_example
+group   : jpa_example
+package : com.jpa_example
+
+의존성 목록
+
+Spring Boot DevTools
+Spring Web
+Mustache
+Spring JPA
+Oracle Driver
+Lombok
+
+

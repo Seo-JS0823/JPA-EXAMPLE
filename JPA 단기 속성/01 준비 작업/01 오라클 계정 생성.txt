@@ -1,0 +1,6 @@
+sqlplus / as sysdba
+
+GRANT session SET "_ORACLE_SCRIPT" = TRUE;
+CREATE USER member IDENTIFIED BY 1234;
+GRANT CONNECT, RESOURCE, DBA TO member;
+commit;
